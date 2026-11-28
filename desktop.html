@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>old computer (do not open)</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; }
+  body {
+    background:#0a3a3a;
+    font-family:"Courier New", Courier, monospace;
+    font-size:14px;
+    color:#c8c8c8;
+    overflow:hidden;
+    -webkit-text-size-adjust:100%;
+  }
+  /* ---------- boot screen ---------- */
+  #boot {
+    position:fixed; inset:0; background:#000; color:#bdbdbd;
+    padding:24px; z-index:500; font-size:13px; line-height:1.6;
+  }
+  #boot .ok { color:#8fd48f; }
+  #bootbar {
+    width:220px; height:12px; border:1px solid #777; margin-top:10px;
+  }
+  #bootbar div { height:100%; width:0%; background:#9adf9a; }
+  /* ---------- desktop ---------- */
+  #desktop { display:none; position:fixed; inset:0;
+    background:radial-gradient(ellipse at 50% 40%, #2e7d7d 0%, #1b5a5a 55%, #0d3d3d 100%);
+  }
+  #scanlines {
+    pointer-events:none; position:fixed; inset:0; z-index:300;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px, transparent 1px, transparent 3px);
+    mix-blend-mode:multiply;
+  }
+  #vignette {
+    pointer-events:none; position:fixed; inset:0; z-index:301;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+  }
+  #taskbar {
+    position:fixed; left:0; right:0; bottom:0; height:32px; z-index:200;
+    background:#9a9a8a; border-top:2px solid #d8d8c8; display:flex; align-items:center;
+    padding:0 8px; gap:8px; color:#222;
+  }
+  #startbtn {
+    background:#9a9a8a; border:2px solid; border-color:#fff #555 #555 #fff;
+    padding:2px 10px; font-weight:bold; cursor:pointer; font-size:13px;
+  }
+  #clock { margin-left:auto; border:2px solid; border-color:#555 #fff #fff #555; padding:2px 8px; font-size:12px; }
+  /* ---------- icons ---------- */
+  #icons { position:absolute; top:12px; left:12px; display:flex; flex-direction:column; flex-wrap:wrap; gap:18px; max-height:calc(100% - 60px); }
+  .icon {
+    width:84px; text-align:center; cursor:pointer; user-select:none; color:#e8e8e8;
+    text-shadow:1px 1px 0 rgba(0,0,0,0.6); padding:6px 2px;
+  }
+  .icon .glyph {
+    width:40px; height:40px; margin:0 auto 4px; background:#c8c890;
+    border:2px solid; border-color:#fff #555 #555 #fff; font-size:22px; line-height:38px;
+  }
+  .icon.locked .glyph { background:#c89090; }
+  .icon:active .glyph, .icon:hover .glyph { filter:brightness(1.15); }
+  /* ---------- windows ---------- */
+  .win {
+    position:absolute; width:340px; max-width:92vw; max-height:70vh; z-index:100;
+    background:#bdbdaa; border:2px solid; border-color:#e8e8d8 #555 #555 #e8e8d8;
+    display:none; flex-direction:column; box-shadow:4px 4px 0 rgba(0,0,0,0.35);
+  }
+  .win.open { display:flex; }
+  .titlebar {
+    background:#2e5a7d; color:#fff; padding:4px 8px; cursor:move; font-size:13px;
+    display:flex; justify-content:space-between; align-items:center; user-select:none;
+    flex:0 0 auto;
+  }
+  .titlebar .x {
+    background:#bdbdaa; color:#222; border:2px solid; border-color:#fff #555 #555 #fff;
+    width:20px; height:20px; line-height:16px; text-align:center; cursor:pointer; font-size:12px;
+  }
+  .winbody { padding:10px; overflow:auto; color:#222; line-height:1.5; flex:1 1 auto; }
+  .file { cursor:pointer; padding:2px 4px; display:block; }
+  .file:hover { background:#2e5a7d; color:#fff; }
+  .dim { color:#666; font-size:12px; }
+  .entry { margin-bottom:12px; }
+  .entry .d { color:#555; font-size:12px; }
+  input.pw {
+    width:100%; padding:5px; font-family:inherit; font-size:14px; background:#e8e8d8;
+    border:2px solid; border-color:#555 #fff #fff #555; color:#222;
+  }
+  button.go, button.cxl {
+    font-family:inherit; font-size:13px; padding:3px 12px; margin-top:8px; cursor:pointer;
+    background:#bdbdaa; border:2px solid; border-color:#fff #555 #555 #fff; color:#222;
+  }
+  #terminaledit { margin-top:8px; }
+  .termout { white-space:pre-wrap; }
+  .term-in { display:flex; gap:4px; }
+  .term-in input {
+    flex:1; background:transparent; border:none; outline:none; color:#9adf9a;
+    font-family:inherit; font-size:13px;
+  }
+  .termbody { background:#111; color:#9adf9a; font-size:13px; min-height:180px; padding:8px; }
+  @media (max-width:480px){
+    .win { left:50% !important; top:50% !important; transform:translate(-50%,-50%); }
+    #icons { flex-direction:row; }
+  }
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div>award modular bios v6.00pg, an energy star ally</div>
+  <div>copyright (c) 1984-2002, award software, inc.</div>
+  <div>&nbsp;</div>
+  <div>main processor : pentium(r) iii 667 mhz</div>
+  <div>memory test : 262144k ok</div>
+  <div>&nbsp;</div>
+  <div id="bootlines"></div>
+  <div id="bootbar"><div></div></div>
+</div>
+
+<div id="desktop">
+  <div id="icons">
+    <div class="icon" data-win="mydocs"><div class="glyph">&#128193;</div>my documents</div>
+    <div class="icon" data-win="notes"><div class="glyph">&#128196;</div>notes.txt</div>
+    <div class="icon" data-win="recycle"><div class="glyph">&#128465;</div>recycle bin</div>
+    <div class="icon" data-win="music"><div class="glyph">&#127925;</div>music</div>
+    <div class="icon locked" data-win="forsalma"><div class="glyph">&#128274;</div>for_salma</div>
+    <div class="icon" data-win="cmd"><div class="glyph">&#9000;</div>cmd</div>
+  </div>
+
+  <!-- my documents -->
+  <div class="win" id="win-mydocs">
+    <div class="titlebar"><span>my documents</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <a class="file" data-msg="you're 15. why are you in here.">taxes_2003.xls</a>
+      <a class="file" data-msg="big_plans.txt:
+1. learn guitar
+2. run a marathon
+3. fix the leaky tap
+4. call grandma more
+5. finish literally anything
+status: 0/5. the tap is worse.">big_plans.txt</a>
+      <a class="file" data-msg="3 unread messages. all from mom. you know what they say. you'll read them tomorrow. you have been saying this since tuesday. in 2009.">unread_messages</a>
+      <a class="file" data-msg="empty. it was going to be a novel. the first sentence was 'it was a dark and' and then you got distracted for six years.">novel_draft.doc</a>
+      <span class="dim">4 items. 3 of them are excuses.</span>
+    </div>
+  </div>
+
+  <!-- notes -->
+  <div class="win" id="win-notes">
+    <div class="titlebar"><span>notes.txt - notepad</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <div class="entry"><div class="d">03/14/2011</div>fixed the clock. it was blinking 12:00 for two years. felt like a big win.</div>
+      <div class="entry"><div class="d">08/02/2013</div>started a folder called for_salma. it's private. it's not nothing. that's all i'm writing about it.</div>
+      <div class="entry"><div class="d">11/27/2016</div>someone tried to open for_salma. the computer said no. good computer.</div>
+      <div class="entry"><div class="d">06/09/2019</div>too busy being sad lately to organize the files. the files are organizing me, if anything.</div>
+      <div class="entry"><div class="d">02/18/2022</div>renamed 14 untitled text files. they're all just 'hmm'. i am a data hoarder of shrugs.</div>
+      <div class="entry"><div class="d">tonight</div>leave the computer on. someone might need it. don't make it weird.</div>
+    </div>
+  </div>
+
+  <!-- recycle bin -->
+  <div class="win" id="win-recycle">
+    <div class="titlebar"><span>recycle bin</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <a class="file" data-msg="regret_01.png — file too large to restore. (estimated remaining size: years)">regret_01.png</a>
+      <a class="file" data-msg="draft_message_to_salma.txt — restore failed: file refuses. it says it prefers it in here.">draft_message_to_salma.txt</a>
+      <a class="file" data-msg="unsaved_thoughts.tmp — already gone. you deleted it to make space. the space is still empty.">unsaved_thoughts.tmp</a>
+      <span class="dim">3 objects. emptying the bin does not work the way you hope.</span>
+    </div>
+  </div>
+
+  <!-- music -->
+  <div class="win" id="win-music">
+    <div class="titlebar"><span>music</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <a class="file" id="openplayer">hb_song.wav</a>
+      <span class="dim">1 file. 1 promise.</span>
+    </div>
+  </div>
+
+  <!-- player -->
+  <div class="win" id="win-player">
+    <div class="titlebar"><span>media player - hb_song.wav</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <div>track unavailable until tonight. still rendering.</div>
+      <div class="dim" style="margin-top:6px">the waveform is 100% feelings, 0% bytes right now. check back after dark.</div>
+      <!-- wired later by the owner:
+      <audio controls src="hb_song.wav"></audio>
+      -->
+    </div>
+  </div>
+
+  <!-- for_salma locked -->
+  <div class="win" id="win-forsalma">
+    <div class="titlebar"><span>for_salma (locked)</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <div>this folder is password protected.</div>
+      <div class="dim" style="margin:6px 0">password:</div>
+      <input class="pw" id="pwfield" type="password" autocomplete="off">
+      <div><button class="go" id="pwgo">unlock</button> <button class="cxl" id="pwcxl">cancel</button></div>
+      <div id="pwerr" class="dim" style="color:#8a3030; margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- for_salma unlocked -->
+  <div class="win" id="win-salma-open">
+    <div class="titlebar"><span>for_salma (unlocked)</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <div style="margin-bottom:10px">you found it. okay. ...happy birthday. (the rest lives on the main site)</div>
+      <a class="file" data-msg="for_salma.txt:
+
+this file is still being written. — r">for_salma.txt</a>
+      <a class="file" id="openhb">hb.wav</a>
+      <span class="dim">2 items. both late. sorry.</span>
+    </div>
+  </div>
+
+  <!-- hb.wav player placeholder -->
+  <div class="win" id="win-hb">
+    <div class="titlebar"><span>media player - hb.wav</span><span class="x">&#215;</span></div>
+    <div class="winbody">
+      <div>rendering. slowly. it has to be exactly right.</div>
+      <div class="dim" style="margin-top:6px">estimated time remaining: tonight.</div>
+      <!-- wired later by the owner:
+      <audio controls src="hb.wav"></audio>
+      -->
+    </div>
+  </div>
+
+  <!-- terminal -->
+  <div class="win" id="win-cmd">
+    <div class="titlebar"><span>c:\ command prompt</span><span class="x">&#215;</span></div>
+    <div class="termbody">
+      <div class="termout" id="termout">fake-dos v6.22. type 'help' if you must.</div>
+      <div class="term-in" id="terminaledit"><span>&gt;</span><input id="termin" autocomplete="off" spellcheck="false"></div>
+    </div>
+  </div>
+
+  <div id="taskbar">
+    <span id="startbtn">start</span>
+    <span class="dim" id="tbmsg">old computer (do not open)</span>
+    <span id="clock">--:--</span>
+  </div>
+</div>
+
+<div id="scanlines"></div>
+<div id="vignette"></div>
+
+<script>
+(function(){
+  var bootlines = [
+    "detecting ide drives ... ok",
+    "detecting feelings ........... [censored]",
+    "loading windows (sort of) .... ok",
+    "checking for guests .......... 1 found"
+  ];
+  var bl = document.getElementById('bootlines'), bi = 0;
+  var bar = document.querySelector('#bootbar div'), pct = 0;
+  var bt = setInterval(function(){
+    if (bi < bootlines.length){
+      var d = document.createElement('div');
+      d.innerHTML = bootlines[bi] + ' <span class="ok">[ok]</span>';
+      bl.appendChild(d); bi++;
+    }
+    pct = Math.min(100, pct + 12 + Math.random()*10);
+    bar.style.width = pct + '%';
+    if (pct >= 100){
+      clearInterval(bt);
+      setTimeout(function(){
+        document.getElementById('boot').style.display = 'none';
+        document.getElementById('desktop').style.display = 'block';
+      }, 500);
+    }
+  }, 420);
+
+  /* clock */
+  function clock(){
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    document.getElementById('clock').textContent =
+      (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+  }
+  clock(); setInterval(clock, 30000);
+
+  /* windows */
+  var z = 100;
+  var isMobile = window.matchMedia('(max-width:480px)').matches;
+  function center(w){
+    w.style.left = Math.max(8, (window.innerWidth - w.offsetWidth)/2) + 'px';
+    w.style.top  = Math.max(8, (window.innerHeight - w.offsetHeight)/2.4) + 'px';
+  }
+  function open(id){
+    var w = document.getElementById('win-'+id);
+    if (!w) return;
+    w.classList.add('open');
+    z++; w.style.zIndex = z;
+    if (isMobile || !w.style.left) center(w);
+    var inp = w.querySelector('input');
+    if (inp && !isMobile) setTimeout(function(){ inp.focus(); }, 50);
+  }
+  document.querySelectorAll('.icon').forEach(function(ic){
+    ic.addEventListener('click', function(){
+      if (ic.dataset.win === 'forsalma' && window.salmaUnlocked){
+        open('salma-open'); return;
+      }
+      open(ic.dataset.win);
+    });
+  });
+  document.querySelectorAll('.titlebar .x').forEach(function(x){
+    x.addEventListener('click', function(e){
+      e.target.closest('.win').classList.remove('open');
+    });
+  });
+  document.querySelectorAll('.titlebar').forEach(function(tb){
+    tb.addEventListener('pointerdown', function(e){
+      if (e.target.classList.contains('x') || isMobile) return;
+      var w = tb.parentElement;
+      var sx = e.clientX, sy = e.clientY;
+      var ol = w.offsetLeft, ot = w.offsetTop;
+      function mv(ev){
+        w.style.left = (ol + ev.clientX - sx) + 'px';
+        w.style.top  = (ot + ev.clientY - sy) + 'px';
+      }
+      function up(){ window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); }
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', up);
+    });
+  });
+
+  /* generic file popups -> taskbar-ish message via alert-free overlay */
+  function showMsg(text){
+    var old = document.getElementById('msgwin');
+    if (old) old.remove();
+    var w = document.createElement('div');
+    w.id = 'msgwin'; w.className = 'win open';
+    w.style.zIndex = ++z;
+    w.innerHTML = '<div class="titlebar"><span>message</span><span class="x">&#215;</span></div>' +
+                  '<div class="winbody" style="white-space:pre-wrap"></div>';
+    w.querySelector('.winbody').textContent = text;
+    w.querySelector('.x').addEventListener('click', function(){ w.remove(); });
+    document.getElementById('desktop').appendChild(w);
+    if (isMobile) center(w);
+  }
+  document.querySelectorAll('.winbody .file[data-msg]').forEach(function(f){
+    f.addEventListener('click', function(){ showMsg(f.dataset.msg); });
+  });
+  document.getElementById('openplayer').addEventListener('click', function(){ open('player'); });
+  document.getElementById('openhb').addEventListener('click', function(){ open('hb'); });
+
+  /* start button easter egg */
+  document.getElementById('startbtn').addEventListener('click', function(){
+    document.getElementById('tbmsg').textContent = 'no start. only continue.';
+    setTimeout(function(){ document.getElementById('tbmsg').textContent = 'old computer (do not open)'; }, 3000);
+  });
+
+  /* password */
+  var err = document.getElementById('pwerr'), field = document.getElementById('pwfield');
+  function tryPw(){
+    var v = (field.value || '').trim().toLowerCase();
+    if (v === 'salma'){
+      window.salmaUnlocked = true;
+      document.getElementById('win-forsalma').classList.remove('open');
+      open('salma-open');
+    } else {
+      err.textContent = "access denied. (hint: the computer knows whose birthday it is)";
+    }
+  }
+  document.getElementById('pwgo').addEventListener('click', tryPw);
+  document.getElementById('pwcxl').addEventListener('click', function(){
+    document.getElementById('win-forsalma').classList.remove('open');
+  });
+  field.addEventListener('keydown', function(e){ if (e.key === 'Enter') tryPw(); });
+
+  /* terminal */
+  var tout = document.getElementById('termout'), tin = document.getElementById('termin');
+  tin.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    var cmd = (tin.value || '').trim().toLowerCase();
+    tin.value = '';
+    var out;
+    if (cmd === 'help'){
+      out = "available commands: help, whoami, birthday.\nthat's it. this is not a real terminal.";
+    } else if (cmd === 'whoami'){
+      out = "guest. but a welcome one.";
+    } else if (cmd === 'birthday'){
+      out = "check for_salma. it's not nothing.";
+    } else if (cmd === ''){
+      out = null;
+    } else {
+      out = "not a real terminal. nice try.";
+    }
+    if (out !== null){
+      var d = document.createElement('div');
+      d.textContent = '> ' + cmd + '\n' + out;
+      tout.appendChild(d);
+    }
+    var body = tout.parentElement;
+    body.scrollTop = body.scrollHeight;
+  });
+})();
+</script>
+</body>
+</html>
