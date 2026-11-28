@@ -6,66 +6,128 @@
 <title>hey.</title>
 <style>
   * { transition: background 1.4s ease, color 1.4s ease; }
-  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-         background:#0b0a0d; color:#b9b2b9; font-family:'Georgia', serif; text-align:left; padding:1.5rem; }
-  .stage, .party { max-width:520px; width:100%; }
+  html, body { height:100%; }
+  body { margin:0; font-family:'Georgia', serif; background:#0b0a0d; color:#b9b2b9; overflow-x:hidden; }
+  #scene { position:relative; min-height:100vh; display:flex; flex-direction:column;
+           align-items:center; justify-content:center; padding:1.5rem; z-index:2; }
+  .stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .star { position:absolute; background:#e8e0f0; border-radius:50%; animation:tw 3s ease-in-out infinite; }
+  @keyframes tw { 50% { opacity:.15; } }
+  .walker { position:fixed; bottom:6vh; font-size:1.5rem; z-index:1; animation:walk 16s linear infinite; pointer-events:none; }
+  @keyframes walk { from { left:-6vw; } to { left:104vw; } }
+  .stage, .party { max-width:540px; width:100%; }
   .line { font-size:1.05rem; line-height:2; min-height:1.6em; opacity:0; transform:translateY(6px); }
   .line.show { opacity:1; transform:none; transition:opacity .8s ease, transform .8s ease; }
   .line .cursor { display:inline-block; width:.55em; border-bottom:2px solid #7a4550; animation:blink 1s step-end infinite; }
   @keyframes blink { 50% { border-color:transparent; } }
-  .btn { margin-top:1.6rem; padding:.65rem 1.5rem; border:1px solid #4a2a2a; border-radius:4px;
-         background:transparent; color:#9a8a8a; font-family:inherit; font-size:1rem; cursor:pointer;
-         opacity:0; transition:opacity .8s ease; }
-  .btn.show { opacity:1; }
+  .hint { font-size:.8rem; color:#5a5260; margin-top:1rem; font-style:italic; }
+  input { background:transparent; border:1px solid #4a2a2a; border-radius:4px; color:#b9b2b9;
+          padding:.55rem .8rem; font-family:inherit; font-size:1rem; outline:none; width:85%; }
+  input:focus { border-color:#8a2030; }
+  .btn { margin-top:1.4rem; padding:.65rem 1.5rem; border:1px solid #4a2a2a; border-radius:4px;
+         background:transparent; color:#9a8a8a; font-family:inherit; font-size:1rem; cursor:pointer; }
   .btn:hover { border-color:#8a2030; color:#d04858; }
-  body.warm { background:#fff6dd; color:#3a3020; text-align:center; }
-  .hidden { display:none; }
-  .party h1 { font-size:2.2rem; color:#2a2218; }
-  .party p { line-height:1.9; }
+  #doorwrap { text-align:center; }
+  .door { font-size:4.2rem; cursor:pointer; display:inline-block; transition:transform .3s ease, filter .3s ease; }
+  .door:active { transform:scale(.95); }
+  .door:hover { transform:translateY(-6px) rotate(-2deg); filter:drop-shadow(0 0 18px #c9a227); }
+  body.warm { background:#fff6dd; color:#3a3020; }
+  body.warm .walker, body.warm .stars { display:none; }
+  .party { text-align:center; }
+  .party h1 { font-size:2.1rem; color:#2a2218; }
+  .party > p { line-height:1.9; }
   .muted { color:#8a7a58; }
+  .room { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:1rem; margin-top:1.6rem; }
+  .item { border:1px solid #e0c86a; border-radius:12px; padding:1.1rem .8rem; cursor:pointer;
+          background:#fffbe8; transition:transform .25s ease, box-shadow .25s ease; }
+  .item:active { transform:scale(.97); }
+  .item .big { font-size:2rem; }
+  .item h3 { margin:.4rem 0 .2rem; font-size:1rem; color:#5a4a18; }
+  .item p { font-size:.8rem; margin:0; color:#8a7a58; }
+  #letterbox { position:fixed; inset:0; background:rgba(20,15,5,.55); display:flex; align-items:center;
+               justify-content:center; z-index:20; padding:1rem; }
+  #letterbox .paper { background:#fffbe8; color:#3a3020; max-width:520px; width:100%; max-height:80vh;
+                      overflow-y:auto; border-radius:10px; padding:1.8rem 1.6rem; white-space:pre-line;
+                      line-height:1.9; box-shadow:0 20px 60px rgba(0,0,0,.3); position:relative; }
+  .closex { position:absolute; top:.5rem; right:.9rem; cursor:pointer; color:#8a7a58; font-size:1.2rem; }
+  #cakeview { text-align:center; }
+  .candle { display:inline-block; font-size:1.5rem; cursor:pointer; padding:.1rem;
+            transition:opacity .4s ease, transform .4s ease; }
+  .candle.out { opacity:.15; transform:translateY(4px); }
+  .wish { margin-top:1rem; color:#8a7a58; font-style:italic; opacity:0; transition:opacity 1s ease; }
+  .wish.show { opacity:1; }
   .confetti { position:fixed; top:-2rem; font-size:1.4rem; animation:fall linear forwards; z-index:9; pointer-events:none; }
   @keyframes fall { to { transform:translateY(110vh) rotate(660deg); opacity:.8; } }
-  .letter { margin-top:2rem; font-size:1.05rem; line-height:1.8; white-space:pre-line; text-align:left; }
-  .songslot { margin-top:2.5rem; padding:1.2rem; border:1px dashed #c9a227; border-radius:10px; text-align:center; }
-  .ps { margin-top:2.2rem; font-size:.85rem; color:#a89a78; font-style:italic; }
+  .pop { position:fixed; z-index:9; pointer-events:none; animation:pop .8s ease forwards; font-size:1.1rem; }
+  @keyframes pop { to { transform:translateY(-3rem); opacity:0; } }
+  .ps { margin-top:1.6rem; font-size:.85rem; color:#a89a78; font-style:italic; }
+  .hidden { display:none; }
 </style>
 </head>
 <body>
-  <div id="stage" class="stage"></div>
+  <div class="stars" id="stars"></div>
+  <div class="walker">🚶</div>
 
-  <div id="party" class="party hidden">
-    <h1>HAPPY BIRTHDAY</h1>
-    <p>yeah. i "forgot."<br>for like ten whole hours.<br>you were so mad. it was beautiful.</p>
-    <div class="letter" id="letter">the letter lives here — written by hand, arriving tonight ✍️</div>
-    <div class="songslot">
-      <h3>♪ a song for you</h3>
-      <p class="muted">there's a song i've never shared with anyone.<br>it's yours today.</p>
-      <p><a href="https://www.youtube.com/watch?v=KwniaGoYz8E" style="color:#b08a1a;">♪ think about it later — zihiko ft. kasane teto</a></p>
+  <div id="scene">
+    <div id="stage" class="stage"></div>
+
+    <div id="doorwrap" class="hidden">
+      <p class="line show" style="font-size:1.15rem;">there's a door behind you.</p>
+      <span class="door" onclick="enter()">🚪</span>
+      <p class="hint">open it.</p>
     </div>
-    <p class="ps">p.s. — go to sleep early tonight. i mean it.</p>
+
+    <div id="party" class="party hidden">
+      <h1>HAPPY BIRTHDAY</h1>
+      <p class="muted">yeah. i "forgot."<br>you fought the whole website for it.<br>it was beautiful.</p>
+      <div class="room">
+        <div class="item" onclick="openLetter()">
+          <div class="big">💌</div><h3>the letter</h3><p>handwritten. obviously.</p>
+        </div>
+        <div class="item" onclick="showCake()">
+          <div class="big">🎂</div><h3>the cake</h3><p>five candles. tap them out.</p>
+        </div>
+        <div class="item" onclick="window.open('https://www.youtube.com/watch?v=KwniaGoYz8E','_blank')">
+          <div class="big">🎵</div><h3>a song for you</h3><p>i never shared it with anyone.</p>
+        </div>
+      </div>
+      <p class="ps">p.s. — go to sleep early tonight. i mean it.</p>
+    </div>
+
+    <div id="cakeview" class="hidden">
+      <h2>make a wish.</h2>
+      <div id="candles"></div>
+      <p class="hint">tap the flames out.</p>
+      <p class="wish" id="wish">...happy birthday. for real this time. 💛</p>
+      <button class="btn" onclick="backRoom()">← back</button>
+    </div>
   </div>
 
 <script>
+const starsEl = document.getElementById('stars');
+for (let s = 0; s < 70; s++) {
+  const st = document.createElement('div');
+  st.className = 'star';
+  const sz = Math.random() * 2 + 1;
+  st.style.cssText = `left:${Math.random()*100}vw;top:${Math.random()*100}vh;width:${sz}px;height:${sz}px;animation-delay:${Math.random()*3}s;`;
+  starsEl.appendChild(st);
+}
+function pop(x, y) {
+  const c = document.createElement('div');
+  c.className = 'pop';
+  c.textContent = '✨';
+  c.style.left = x + 'px'; c.style.top = y + 'px';
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 850);
+}
+addEventListener('click', e => pop(e.clientX, e.clientY));
+addEventListener('touchend', e => { const t = e.changedTouches[0]; pop(t.clientX, t.clientY); }, { passive: true });
+
 const stage = document.getElementById('stage');
-const script = [
-  { t: 'hey.', d: 1400 },
-  { t: 'so. quick question.', d: 1600 },
-  { t: 'what day is it today?', d: 2000 },
-  { t: '...exactly.', d: 1400 },
-  { t: 'sunday, the 29th. nothing going on.', d: 1800 },
-  { t: 'definitely nothing.', d: 1600 },
-  { t: 'you say your favorite colors are black and blood red.', d: 2200 },
-];
+const script = ['hey.', 'so. quick question.', 'what day is it today?'];
 let i = 0;
 function next() {
-  if (i >= script.length) {
-    const b = document.createElement('button');
-    b.className = 'btn'; b.textContent = '...fine. you win.';
-    b.onclick = reveal;
-    stage.appendChild(b);
-    requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('show')));
-    return;
-  }
+  if (i >= script.length) return;
   const line = document.createElement('div');
   line.className = 'line';
   const span = document.createElement('span');
@@ -74,7 +136,7 @@ function next() {
   line.appendChild(span); line.appendChild(cur);
   stage.appendChild(line);
   requestAnimationFrame(() => requestAnimationFrame(() => line.classList.add('show')));
-  const text = script[i].t;
+  const text = script[i];
   let j = 0;
   const type = setInterval(() => {
     span.textContent = text.slice(0, ++j);
@@ -82,9 +144,61 @@ function next() {
       clearInterval(type);
       setTimeout(() => cur.remove(), 900);
       i++;
-      setTimeout(next, script[i - 1].d);
+      if (i === script.length) setTimeout(ask, 700); else setTimeout(next, 1500);
     }
   }, 55);
+}
+let tries = 0;
+function ask() {
+  const wrap = document.createElement('div');
+  wrap.style.marginTop = '1rem';
+  const input = document.createElement('input');
+  input.placeholder = 'type your answer...';
+  wrap.appendChild(input);
+  const hint = document.createElement('p');
+  hint.className = 'hint'; hint.textContent = 'type it in. then enter.';
+  wrap.appendChild(hint);
+  stage.appendChild(wrap);
+  input.focus();
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const a = input.value.toLowerCase();
+    if (a.includes('birthday') || a.includes('bday') || a.includes('birth')) {
+      wrap.classList.add('hidden');
+      cave();
+    } else {
+      tries++;
+      const denials = ['wrong. it\'s just sunday.', 'nope. regular sunday.', 'sunday. the 29th. nothing going on.', '...you\'re persistent. still nothing.'];
+      const d = document.createElement('div');
+      d.className = 'line show';
+      d.textContent = denials[Math.min(tries - 1, denials.length - 1)];
+      stage.appendChild(d);
+      input.value = '';
+      if (tries >= 4) input.placeholder = 'say it. you know the word.';
+    }
+  });
+}
+function cave() {
+  const lines = ['...okay.', 'okay. you win.', 'you really weren\'t letting that go, huh.', 'you say your favorite colors are black and blood red.'];
+  lines.forEach((t, k) => setTimeout(() => {
+    const d = document.createElement('div');
+    d.className = 'line show';
+    d.textContent = t;
+    stage.appendChild(d);
+  }, k * 1200));
+  setTimeout(() => {
+    stage.classList.add('hidden');
+    document.getElementById('doorwrap').classList.remove('hidden');
+    document.title = 'behind you.';
+  }, lines.length * 1200 + 400);
+}
+function enter() {
+  document.getElementById('doorwrap').classList.add('hidden');
+  document.getElementById('party').classList.remove('hidden');
+  document.body.classList.add('warm');
+  document.title = 'happy birthday';
+  spawn(50, ['💛','✨','⭐','🌼']);
+  setInterval(() => spawn(6, ['💛','✨','⭐','🌼']), 3000);
 }
 function spawn(n, chars) {
   for (let k = 0; k < n; k++) {
@@ -98,14 +212,43 @@ function spawn(n, chars) {
     setTimeout(() => c.remove(), 7000);
   }
 }
-function reveal() {
-  stage.classList.add('hidden');
-  const p = document.getElementById('party');
-  p.classList.remove('hidden');
-  document.body.classList.add('warm');
-  document.title = 'happy birthday';
-  spawn(40, ['💛','✨','⭐','🌼']);
-  setInterval(() => spawn(6, ['💛','✨','⭐','🌼']), 3000);
+const LETTER = `the letter lives here — written by hand, arriving tonight ✍️`;
+function openLetter() {
+  const box = document.createElement('div');
+  box.id = 'letterbox';
+  box.innerHTML = `<div class="paper"><span class="closex" onclick="this.closest('#letterbox').remove()">✕</span></div>`;
+  const paper = box.querySelector('.paper');
+  paper.appendChild(document.createTextNode(LETTER));
+  box.addEventListener('click', e => { if (e.target === box) box.remove(); });
+  document.body.appendChild(box);
+}
+let lit = 0;
+function showCake() {
+  document.getElementById('party').classList.add('hidden');
+  const cv = document.getElementById('cakeview');
+  cv.classList.remove('hidden');
+  const cs = document.getElementById('candles');
+  if (!cs.childElementCount) {
+    for (let k = 0; k < 5; k++) {
+      const c = document.createElement('span');
+      c.className = 'candle'; c.textContent = '🕯️';
+      c.addEventListener('click', e => {
+        e.stopPropagation();
+        if (!c.classList.contains('out')) {
+          c.classList.add('out'); lit++;
+          if (lit === 5) setTimeout(() => {
+            document.getElementById('wish').classList.add('show');
+            spawn(60, ['💛','✨','⭐','🌼']);
+          }, 500);
+        }
+      });
+      cs.appendChild(c);
+    }
+  }
+}
+function backRoom() {
+  document.getElementById('cakeview').classList.add('hidden');
+  document.getElementById('party').classList.remove('hidden');
 }
 setTimeout(next, 800);
 </script>
