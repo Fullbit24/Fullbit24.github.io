@@ -109,6 +109,8 @@
   #gate .knock { display:inline-block; transition:transform .15s ease; }
   #gate .knock.hit { transform:translateX(6px) rotate(3deg); }
   .knockline { font-style:italic; color:#8a7a58; }
+  .doorpair { display:flex; gap:4rem; justify-content:center; margin-top:1rem; }
+  .namestar { display:inline-block; animation:tw 2.2s ease-in-out infinite; color:#2a2218; }
   .hidden { display:none; }
 </style>
 </head>
@@ -144,6 +146,18 @@
       <p class="hint">nothing here means anything. stop looking.</p>
     </div>
 
+    <div id="hall" class="hidden" style="text-align:center;">
+      <div id="halllines"></div>
+      <div id="hallwrap" class="hidden">
+        <p style="font-size:1.1rem;">two doors. pick one.</p>
+        <div class="doorpair">
+          <span class="door" onclick="hallWrong()">🚪</span>
+          <span class="door" onclick="hallRight()">🚪</span>
+        </div>
+        <p class="hint" id="hallhint">one of them is lying.</p>
+      </div>
+    </div>
+
     <div id="cakeview" class="hidden">
       <h2>a cake.</h2>
       <div id="candles"></div>
@@ -163,11 +177,17 @@
       <button class="btn hidden" id="gateback" onclick="backRoom()">← back</button>
     </div>
 
+    <div id="epilogue" class="hidden" style="text-align:center;">
+      <div id="epilines"></div>
+      <div id="nameStars" style="font-size:1.6rem;letter-spacing:.35em;margin-top:1.4rem;"></div>
+    </div>
+
     <div id="finale" class="hidden">
       <h1>HAPPY BIRTHDAY</h1>
       <p>yeah.<br>the "pointless" website was pointfull.<br>every single thing in it was you.</p>
       <p class="muted" id="finaleline">happy birthday. for real this time. 💛</p>
       <p class="ps">p.s. — go to sleep early tonight. i mean it.</p>
+      <button class="btn" onclick="epilogue()">wait. one more thing.</button>
     </div>
   </div>
 
@@ -260,7 +280,7 @@ function next() {
     b.className = 'btn'; b.textContent = 'hm. fine.';
     b.onclick = () => {
       stage.classList.add('hidden');
-      document.getElementById('party').classList.remove('hidden');
+      hallScene();
     };
     stage.appendChild(b);
     return;
@@ -286,6 +306,89 @@ function next() {
   }, 55);
 }
 
+// hallway — two doors, one lies
+let wrongTries = 0;
+function hallType(text, cb) {
+  const d = document.createElement('div');
+  d.className = 'line';
+  const span = document.createElement('span');
+  d.appendChild(span);
+  document.getElementById('halllines').appendChild(d);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('show')));
+  let j = 0;
+  const type = setInterval(() => {
+    span.textContent = text.slice(0, ++j);
+    if (j >= text.length) { clearInterval(type); setTimeout(cb, 800); }
+  }, 50);
+}
+function hallScene() {
+  document.getElementById('hall').classList.remove('hidden');
+  document.title = 'a hallway';
+  hallType('oh. forgot to mention.', () => hallType('the website has a hallway.', () => {
+    document.getElementById('hallwrap').classList.remove('hidden');
+  }));
+}
+function hallWrong() {
+  wrongTries++;
+  const lines = ['that one does nothing.', 'see? told you. it does nothing.', '...you really like that door.', 'okay you can stop now. the other one.'];
+  const d = document.createElement('div');
+  d.className = 'line show';
+  d.textContent = lines[Math.min(wrongTries - 1, lines.length - 1)];
+  document.getElementById('halllines').appendChild(d);
+  if (wrongTries >= 4) document.getElementById('hallhint').textContent = 'THE OTHER ONE.';
+}
+function hallRight() {
+  document.getElementById('hall').classList.add('hidden');
+  document.getElementById('party').classList.remove('hidden');
+  document.title = 'a website';
+}
+// epilogue — the stars learn her name
+function epilogue() {
+  document.getElementById('finale').classList.add('hidden');
+  document.getElementById('epilogue').classList.remove('hidden');
+  const epi = document.getElementById('epilines');
+  let step = 0;
+  const lines = [
+    'wait. one more thing.',
+    'the sky does this thing sometimes.',
+    'watch.',
+  ];
+  const epiType = () => {
+    if (step >= lines.length) {
+      const ns = document.getElementById('nameStars');
+      [...herName].forEach((ch, k) => {
+        setTimeout(() => {
+          const s = document.createElement('span');
+          s.className = 'namestar';
+          s.textContent = ch === ' ' ? '\u00A0\u00A0' : ch;
+          s.style.animationDelay = (k * 0.25) + 's';
+          ns.appendChild(s);
+          spawn(8, ['⭐','✨']);
+        }, k * 380);
+      });
+      setTimeout(() => {
+        const d = document.createElement('div');
+        d.className = 'line show';
+        d.textContent = '...the sky knows your name too. sleep well. 💛';
+        epi.appendChild(d);
+      }, herName.length * 380 + 800);
+      return;
+    }
+    const d = document.createElement('div');
+    d.className = 'line';
+    const span = document.createElement('span');
+    d.appendChild(span);
+    epi.appendChild(d);
+    requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('show')));
+    const text = lines[step++];
+    let j = 0;
+    const t = setInterval(() => {
+      span.textContent = text.slice(0, ++j);
+      if (j >= text.length) { clearInterval(t); setTimeout(epiType, 1100); }
+    }, 50);
+  };
+  setTimeout(epiType, 400);
+}
 const LETTER = `the letter lives here — written by hand, arriving tonight ✍️`;
 function openLetter() {
   const box = document.createElement('div');
