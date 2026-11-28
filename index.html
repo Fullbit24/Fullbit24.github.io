@@ -26,12 +26,34 @@
   #blob.oh { width:60px; height:60px; background:#fff; border-width:0; }
   #dot { position:fixed; width:6px; height:6px; border-radius:50%; background:#fff; z-index:51;
          pointer-events:none; mix-blend-mode:difference; transform:translate(-50%,-50%); }
-  .px { position:fixed; z-index:49; pointer-events:none; background:#ff2d78;
-        animation:pxfade .5s steps(3) forwards; }
-  @keyframes pxfade {
-    0% { opacity:1; }
-    66% { opacity:.85; transform:translate(var(--dx,0), var(--dy,0)); }
-    100% { opacity:0; transform:translate(var(--dx,0), var(--dy,1)); }
+  /* blob self-glitch at high speed: RGB split + clip slices + jitter */
+  #blob.glitch { animation:blobglitch .16s steps(2) infinite; }
+  @keyframes blobglitch {
+    0% {
+      clip-path:inset(0 0 0 0);
+      box-shadow:0 0 0 1px #ff2d78, 0 0 12px rgba(255,45,120,.55);
+      transform:translate(-50%,-50%) scale(1);
+    }
+    25% {
+      clip-path:inset(12% 0 34% 0);
+      box-shadow:-4px 0 0 #ff2d78, 4px 0 0 #45f0ff;
+      transform:translate(-46%,-50%) scale(1.06);
+    }
+    50% {
+      clip-path:inset(40% 0 8% 0);
+      box-shadow:4px 0 0 #ff2d78, -4px 0 0 #45f0ff, 0 0 10px rgba(69,240,255,.4);
+      transform:translate(-54%,-48%) scale(.96);
+    }
+    75% {
+      clip-path:inset(4% 18% 2% 6%);
+      box-shadow:-5px 0 0 #ff2d78, 5px 0 0 #45f0ff, 0 0 16px rgba(255,45,120,.5);
+      transform:translate(-50%,-52%) scale(1.1);
+    }
+    100% {
+      clip-path:inset(22% 3% 18% 0);
+      box-shadow:0 0 0 1px #45f0ff, 0 0 12px rgba(69,240,255,.45);
+      transform:translate(-50%,-50%) scale(1);
+    }
   }
   .stage, .party { max-width:540px; width:100%; }
   .line { font-size:1.05rem; line-height:2; min-height:1.6em; opacity:0; transform:translateY(6px); }
@@ -170,35 +192,25 @@ addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty
   requestAnimationFrame(jelly);
 })();
 const dot = document.getElementById('dot');
-// glitch trail: pink pixels spawn along the path at high pointer speed
-let lx = 0, ly = 0, lastT = 0;
-function glitchTrail(x, y, t) {
+// blob self-glitch: ring tears apart while the pointer moves fast
+let lx = 0, ly = 0, lastT = 0, glitchOff = 0;
+function glitchCheck(x, y, t) {
   const dt = Math.max(t - lastT, 8);
   const v = Math.hypot(x - lx, y - ly) / dt; // px per ms
   if (v > 0.9) {
-    const n = Math.min(Math.floor((v - 0.9) * 4) + 1, 5);
-    for (let k = 0; k < n; k++) {
-      const p = document.createElement('div');
-      p.className = 'px';
-      const s = 3 + Math.random() * 6;
-      const fx = x + (Math.random() - .5) * 46;
-      const fy = y + (Math.random() - .5) * 46;
-      p.style.cssText = `left:${fx}px;top:${fy}px;width:${s}px;height:${s * (Math.random() < .4 ? 2.2 : 1)}px;` +
-        `--dx:${(Math.random() - .5) * 14}px;--dy:${(Math.random() - .5) * 14}px;` +
-        `opacity:${.5 + Math.random() * .5};animation-delay:${Math.random() * 0.12}s;`;
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), 700);
-    }
+    blob.classList.add('glitch');
+    clearTimeout(glitchOff);
+    glitchOff = setTimeout(() => blob.classList.remove('glitch'), 260);
   }
   lx = x; ly = y; lastT = t;
 }
 addEventListener('mousemove', e => {
   dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px';
-  glitchTrail(e.clientX, e.clientY, e.timeStamp || performance.now());
+  glitchCheck(e.clientX, e.clientY, e.timeStamp || performance.now());
 }, { passive: true });
 addEventListener('touchmove', e => {
   const t = e.touches[0];
-  glitchTrail(t.clientX, t.clientY, e.timeStamp || performance.now());
+  glitchCheck(t.clientX, t.clientY, e.timeStamp || performance.now());
 }, { passive: true });
 addEventListener('pointerover', e => {
   blob.classList.toggle('oh', !!e.target.closest('.item, .btn, .candle, .door'));
