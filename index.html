@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>hey.</title>
+<title>a website</title>
 <style>
   * { transition: background 1.4s ease, color 1.4s ease; }
   html, body { height:100%; }
@@ -15,35 +15,39 @@
   @keyframes tw { 50% { opacity:.15; } }
   .walker { position:fixed; bottom:6vh; font-size:1.5rem; z-index:1; animation:walk 16s linear infinite; pointer-events:none; }
   @keyframes walk { from { left:-6vw; } to { left:104vw; } }
+  /* jelly blob cursor */
+  #blob { position:fixed; width:26px; height:26px; border-radius:50%; z-index:50; pointer-events:none;
+          background:radial-gradient(circle at 35% 35%, rgba(255,120,130,.95), rgba(140,20,50,.75));
+          box-shadow:0 0 18px rgba(255,80,100,.45); transform:translate(-50%,-50%);
+          transition:width .2s ease, height .2s ease, border-radius .2s ease; }
+  #blob.oh { width:44px; height:44px; border-radius:42% 58% 55% 45% / 48% 44% 56% 52%; }
+  body.warm #blob { background:radial-gradient(circle at 35% 35%, rgba(255,220,110,.95), rgba(210,160,30,.75));
+                    box-shadow:0 0 18px rgba(230,180,60,.5); }
   .stage, .party { max-width:540px; width:100%; }
   .line { font-size:1.05rem; line-height:2; min-height:1.6em; opacity:0; transform:translateY(6px); }
   .line.show { opacity:1; transform:none; transition:opacity .8s ease, transform .8s ease; }
   .line .cursor { display:inline-block; width:.55em; border-bottom:2px solid #7a4550; animation:blink 1s step-end infinite; }
   @keyframes blink { 50% { border-color:transparent; } }
   .hint { font-size:.8rem; color:#5a5260; margin-top:1rem; font-style:italic; }
-  input { background:transparent; border:1px solid #4a2a2a; border-radius:4px; color:#b9b2b9;
-          padding:.55rem .8rem; font-family:inherit; font-size:1rem; outline:none; width:85%; }
-  input:focus { border-color:#8a2030; }
   .btn { margin-top:1.4rem; padding:.65rem 1.5rem; border:1px solid #4a2a2a; border-radius:4px;
          background:transparent; color:#9a8a8a; font-family:inherit; font-size:1rem; cursor:pointer; }
   .btn:hover { border-color:#8a2030; color:#d04858; }
-  #doorwrap { text-align:center; }
-  .door { font-size:4.2rem; cursor:pointer; display:inline-block; transition:transform .3s ease, filter .3s ease; }
-  .door:active { transform:scale(.95); }
-  .door:hover { transform:translateY(-6px) rotate(-2deg); filter:drop-shadow(0 0 18px #c9a227); }
   body.warm { background:#fff6dd; color:#3a3020; }
   body.warm .walker, body.warm .stars { display:none; }
   .party { text-align:center; }
-  .party h1 { font-size:2.1rem; color:#2a2218; }
   .party > p { line-height:1.9; }
   .muted { color:#8a7a58; }
   .room { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:1rem; margin-top:1.6rem; }
   .item { border:1px solid #e0c86a; border-radius:12px; padding:1.1rem .8rem; cursor:pointer;
-          background:#fffbe8; transition:transform .25s ease, box-shadow .25s ease; }
+          background:#fffbe8; transition:transform .25s ease, box-shadow .25s ease; position:relative; }
   .item:active { transform:scale(.97); }
-  .item .big { font-size:2rem; }
+  .item .big { font-size:2rem; display:inline-block; }
+  .item.did .big { animation:bounce .6s ease; }
+  @keyframes bounce { 30% { transform:translateY(-8px) rotate(-6deg); } 60% { transform:translateY(2px); } }
   .item h3 { margin:.4rem 0 .2rem; font-size:1rem; color:#5a4a18; }
   .item p { font-size:.8rem; margin:0; color:#8a7a58; }
+  .item .done { position:absolute; top:.4rem; right:.6rem; font-size:.9rem; opacity:0; transition:opacity .5s ease; }
+  .item.did .done { opacity:1; }
   #letterbox { position:fixed; inset:0; background:rgba(20,15,5,.55); display:flex; align-items:center;
                justify-content:center; z-index:20; padding:1rem; }
   #letterbox .paper { background:#fffbe8; color:#3a3020; max-width:520px; width:100%; max-height:80vh;
@@ -59,51 +63,58 @@
   .confetti { position:fixed; top:-2rem; font-size:1.4rem; animation:fall linear forwards; z-index:9; pointer-events:none; }
   @keyframes fall { to { transform:translateY(110vh) rotate(660deg); opacity:.8; } }
   .pop { position:fixed; z-index:9; pointer-events:none; animation:pop .8s ease forwards; font-size:1.1rem; }
-  @keyframes pop { to { transform:translateY(-3rem); opacity:0; } }
+  @keyframes pop { to { transform:translateY(-3rem) scale(1.4); opacity:0; } }
   .ps { margin-top:1.6rem; font-size:.85rem; color:#a89a78; font-style:italic; }
+  #finale { text-align:center; }
+  #finale h1 { font-size:2.3rem; color:#2a2218; }
   .hidden { display:none; }
 </style>
 </head>
 <body>
   <div class="stars" id="stars"></div>
   <div class="walker">🚶</div>
+  <div id="blob"></div>
 
   <div id="scene">
     <div id="stage" class="stage"></div>
 
-    <div id="doorwrap" class="hidden">
-      <p class="line show" style="font-size:1.15rem;">there's a door behind you.</p>
-      <span class="door" onclick="enter()">🚪</span>
-      <p class="hint">open it.</p>
-    </div>
-
     <div id="party" class="party hidden">
-      <h1>HAPPY BIRTHDAY</h1>
-      <p class="muted">yeah. i "forgot."<br>you fought the whole website for it.<br>it was beautiful.</p>
+      <p class="muted" id="roomline">it really does nothing.</p>
       <div class="room">
-        <div class="item" onclick="openLetter()">
-          <div class="big">💌</div><h3>the letter</h3><p>handwritten. obviously.</p>
+        <div class="item" id="it-letter" onclick="openLetter()">
+          <span class="done">✓</span>
+          <div class="big">💌</div><h3>a random letter</h3><p>i found it somewhere. whatever.</p>
         </div>
-        <div class="item" onclick="showCake()">
-          <div class="big">🎂</div><h3>the cake</h3><p>five candles. tap them out.</p>
+        <div class="item" id="it-cake" onclick="showCake()">
+          <span class="done">✓</span>
+          <div class="big">🎂</div><h3>a random cake</h3><p>it was just here. don't ask.</p>
         </div>
-        <div class="item" onclick="window.open('https://www.youtube.com/watch?v=KwniaGoYz8E','_blank')">
-          <div class="big">🎵</div><h3>a song for you</h3><p>i never shared it with anyone.</p>
+        <div class="item" id="it-song" onclick="playSong()">
+          <span class="done">✓</span>
+          <div class="big">🎵</div><h3>a random song</h3><p>i listen to it sometimes. that's all.</p>
         </div>
       </div>
-      <p class="ps">p.s. — go to sleep early tonight. i mean it.</p>
+      <p class="hint">nothing here means anything. stop looking.</p>
     </div>
 
     <div id="cakeview" class="hidden">
-      <h2>make a wish.</h2>
+      <h2>a cake.</h2>
       <div id="candles"></div>
-      <p class="hint">tap the flames out.</p>
-      <p class="wish" id="wish">...happy birthday. for real this time. 💛</p>
+      <p class="hint">you can tap the flames out. it does nothing.</p>
+      <p class="wish" id="wish">...okay. that one did something.</p>
       <button class="btn" onclick="backRoom()">← back</button>
+    </div>
+
+    <div id="finale" class="hidden">
+      <h1>HAPPY BIRTHDAY</h1>
+      <p>yeah.<br>the "pointless" website was pointfull.<br>every single thing in it was you.</p>
+      <p class="muted">happy birthday. for real this time. 💛</p>
+      <p class="ps">p.s. — go to sleep early tonight. i mean it.</p>
     </div>
   </div>
 
 <script>
+// stars
 const starsEl = document.getElementById('stars');
 for (let s = 0; s < 70; s++) {
   const st = document.createElement('div');
@@ -112,6 +123,23 @@ for (let s = 0; s < 70; s++) {
   st.style.cssText = `left:${Math.random()*100}vw;top:${Math.random()*100}vh;width:${sz}px;height:${sz}px;animation-delay:${Math.random()*3}s;`;
   starsEl.appendChild(st);
 }
+// jelly blob — follows mouse AND finger, no tap required
+const blob = document.getElementById('blob');
+let bx = innerWidth / 2, by = innerHeight / 2, tx = bx, ty = by;
+addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+addEventListener('touchmove', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+(function jelly() {
+  bx += (tx - bx) * 0.16;
+  by += (ty - by) * 0.16;
+  blob.style.left = bx + 'px';
+  blob.style.top = by + 'px';
+  requestAnimationFrame(jelly);
+})();
+addEventListener('pointerover', e => {
+  blob.classList.toggle('oh', !!e.target.closest('.item, .btn, .candle, .door'));
+});
+// sparkle pops
 function pop(x, y) {
   const c = document.createElement('div');
   c.className = 'pop';
@@ -124,10 +152,25 @@ addEventListener('click', e => pop(e.clientX, e.clientY));
 addEventListener('touchend', e => { const t = e.changedTouches[0]; pop(t.clientX, t.clientY); }, { passive: true });
 
 const stage = document.getElementById('stage');
-const script = ['hey.', 'so. quick question.', 'what day is it today?'];
+const script = [
+  'welcome.',
+  'this is my website.',
+  'it does nothing.',
+  'seriously. it was a bored-sunday project.',
+  'click around if you want. nothing will happen.',
+];
 let i = 0;
 function next() {
-  if (i >= script.length) return;
+  if (i >= script.length) {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = 'hm. fine.';
+    b.onclick = () => {
+      stage.classList.add('hidden');
+      document.getElementById('party').classList.remove('hidden');
+    };
+    stage.appendChild(b);
+    return;
+  }
   const line = document.createElement('div');
   line.className = 'line';
   const span = document.createElement('span');
@@ -142,76 +185,13 @@ function next() {
     span.textContent = text.slice(0, ++j);
     if (j >= text.length) {
       clearInterval(type);
-      setTimeout(() => cur.remove(), 900);
+      setTimeout(() => cur.remove(), 800);
       i++;
-      if (i === script.length) setTimeout(ask, 700); else setTimeout(next, 1500);
+      setTimeout(next, 1300);
     }
   }, 55);
 }
-let tries = 0;
-function ask() {
-  const wrap = document.createElement('div');
-  wrap.style.marginTop = '1rem';
-  const input = document.createElement('input');
-  input.placeholder = 'type your answer...';
-  wrap.appendChild(input);
-  const hint = document.createElement('p');
-  hint.className = 'hint'; hint.textContent = 'type it in. then enter.';
-  wrap.appendChild(hint);
-  stage.appendChild(wrap);
-  input.focus();
-  input.addEventListener('keydown', e => {
-    if (e.key !== 'Enter') return;
-    const a = input.value.toLowerCase();
-    if (a.includes('birthday') || a.includes('bday') || a.includes('birth')) {
-      wrap.classList.add('hidden');
-      cave();
-    } else {
-      tries++;
-      const denials = ['wrong. it\'s just sunday.', 'nope. regular sunday.', 'sunday. the 29th. nothing going on.', '...you\'re persistent. still nothing.'];
-      const d = document.createElement('div');
-      d.className = 'line show';
-      d.textContent = denials[Math.min(tries - 1, denials.length - 1)];
-      stage.appendChild(d);
-      input.value = '';
-      if (tries >= 4) input.placeholder = 'say it. you know the word.';
-    }
-  });
-}
-function cave() {
-  const lines = ['...okay.', 'okay. you win.', 'you really weren\'t letting that go, huh.', 'you say your favorite colors are black and blood red.'];
-  lines.forEach((t, k) => setTimeout(() => {
-    const d = document.createElement('div');
-    d.className = 'line show';
-    d.textContent = t;
-    stage.appendChild(d);
-  }, k * 1200));
-  setTimeout(() => {
-    stage.classList.add('hidden');
-    document.getElementById('doorwrap').classList.remove('hidden');
-    document.title = 'behind you.';
-  }, lines.length * 1200 + 400);
-}
-function enter() {
-  document.getElementById('doorwrap').classList.add('hidden');
-  document.getElementById('party').classList.remove('hidden');
-  document.body.classList.add('warm');
-  document.title = 'happy birthday';
-  spawn(50, ['💛','✨','⭐','🌼']);
-  setInterval(() => spawn(6, ['💛','✨','⭐','🌼']), 3000);
-}
-function spawn(n, chars) {
-  for (let k = 0; k < n; k++) {
-    const c = document.createElement('div');
-    c.className = 'confetti';
-    c.textContent = chars[Math.floor(Math.random() * chars.length)];
-    c.style.left = Math.random() * 100 + 'vw';
-    c.style.animationDuration = (2.5 + Math.random() * 3) + 's';
-    c.style.animationDelay = (Math.random() * 1.5) + 's';
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), 7000);
-  }
-}
+
 const LETTER = `the letter lives here — written by hand, arriving tonight ✍️`;
 function openLetter() {
   const box = document.createElement('div');
@@ -221,6 +201,15 @@ function openLetter() {
   paper.appendChild(document.createTextNode(LETTER));
   box.addEventListener('click', e => { if (e.target === box) box.remove(); });
   document.body.appendChild(box);
+  did('it-letter');
+}
+function did(id) {
+  document.getElementById(id).classList.add('did');
+  maybeFinale();
+}
+function playSong() {
+  window.open('https://www.youtube.com/watch?v=KwniaGoYz8E', '_blank');
+  did('it-song');
 }
 let lit = 0;
 function showCake() {
@@ -236,10 +225,10 @@ function showCake() {
         e.stopPropagation();
         if (!c.classList.contains('out')) {
           c.classList.add('out'); lit++;
-          if (lit === 5) setTimeout(() => {
-            document.getElementById('wish').classList.add('show');
-            spawn(60, ['💛','✨','⭐','🌼']);
-          }, 500);
+          if (lit === 5) {
+            setTimeout(() => document.getElementById('wish').classList.add('show'), 400);
+            did('it-cake');
+          }
         }
       });
       cs.appendChild(c);
@@ -249,6 +238,30 @@ function showCake() {
 function backRoom() {
   document.getElementById('cakeview').classList.add('hidden');
   document.getElementById('party').classList.remove('hidden');
+}
+function maybeFinale() {
+  const all = ['it-letter', 'it-cake', 'it-song'].every(id => document.getElementById(id).classList.contains('did'));
+  if (!all) return;
+  setTimeout(() => {
+    ['party', 'cakeview'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('finale').classList.remove('hidden');
+    document.body.classList.add('warm');
+    document.title = 'happy birthday';
+    spawn(60, ['💛','✨','⭐','🌼']);
+    setInterval(() => spawn(6, ['💛','✨','⭐','🌼']), 3000);
+  }, 1200);
+}
+function spawn(n, chars) {
+  for (let k = 0; k < n; k++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = chars[Math.floor(Math.random() * chars.length)];
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+    c.style.animationDelay = (Math.random() * 1.5) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 7000);
+  }
 }
 setTimeout(next, 800);
 </script>
