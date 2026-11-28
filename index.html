@@ -27,6 +27,9 @@
   #dot { position:fixed; width:6px; height:6px; border-radius:50%; background:#fff; z-index:51;
          pointer-events:none; mix-blend-mode:difference; transform:translate(-50%,-50%); }
   /* blob self-glitch at high speed: RGB split + clip slices + jitter */
+  .ghost { position:fixed; width:34px; height:34px; border-radius:50%; z-index:48; pointer-events:none;
+           border:2px solid #ff2d78; transform:translate(-50%,-50%); mix-blend-mode:screen; }
+  body.warm .ghost { border-color:#d9a916; }
   #blob.glitch { animation:blobglitch .16s steps(2) infinite; }
   @keyframes blobglitch {
     0% {
@@ -181,6 +184,15 @@ for (let s = 0; s < 70; s++) {
 // jelly blob — follows mouse AND finger, no tap required
 const blob = document.getElementById('blob');
 let bx = innerWidth / 2, by = innerHeight / 2, tx = bx, ty = by;
+// motion-blur ghosts: echo rings chasing with increasing lag, fading out
+const GHOSTS = [0.38, 0.22, 0.12, 0.06];
+const ghostEls = GHOSTS.map((f, k) => {
+  const g = document.createElement('div');
+  g.className = 'ghost';
+  g.style.opacity = String(0.5 - k * 0.11);
+  document.body.appendChild(g);
+  return { el: g, f, x: bx, y: by };
+});
 addEventListener('mousemove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
 addEventListener('touchmove', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
 addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
@@ -189,6 +201,12 @@ addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty
   by += (ty - by) * 0.16;
   blob.style.left = bx + 'px';
   blob.style.top = by + 'px';
+  for (const g of ghostEls) {
+    g.x += (bx - g.x) * g.f;
+    g.y += (by - g.y) * g.f;
+    g.el.style.left = g.x + 'px';
+    g.el.style.top = g.y + 'px';
+  }
   requestAnimationFrame(jelly);
 })();
 const dot = document.getElementById('dot');
