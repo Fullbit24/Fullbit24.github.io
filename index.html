@@ -64,6 +64,13 @@
   .ps { margin-top:1.6rem; font-size:.85rem; color:#a89a78; font-style:italic; }
   #finale { text-align:center; }
   #finale h1 { font-size:2.3rem; color:#2a2218; }
+  .item.lateg { display:none; }
+  .item.late-in { display:block; animation:fadein 1.4s ease; }
+  @keyframes fadein { from { opacity:0; transform:translateY(10px) scale(.9); } }
+  #gate { text-align:center; }
+  #gate .knock { display:inline-block; transition:transform .15s ease; }
+  #gate .knock.hit { transform:translateX(6px) rotate(3deg); }
+  .knockline { font-style:italic; color:#8a7a58; }
   .hidden { display:none; }
 </style>
 </head>
@@ -90,6 +97,10 @@
           <span class="done">✓</span>
           <div class="big">🎵</div><h3>a random song</h3><p>i listen to it sometimes. that's all.</p>
         </div>
+        <div class="item lateg" id="it-door" onclick="gateScene()">
+          <span class="done">✓</span>
+          <div class="big">🚪</div><h3>a random door</h3><p>locked. probably nothing.</p>
+        </div>
       </div>
       <p class="hint">nothing here means anything. stop looking.</p>
     </div>
@@ -102,10 +113,21 @@
       <button class="btn" onclick="backRoom()">← back</button>
     </div>
 
+    <div id="gate" class="hidden">
+      <div id="gatelines"></div>
+      <div id="namewrap" class="hidden">
+        <input id="nameinput" placeholder="type your name...">
+        <p class="hint">the door wants to know who you are.</p>
+      </div>
+      <span class="knock" id="gatdoor" onclick="knock()" style="font-size:4rem;display:none;">🚪</span>
+      <p class="knockline" id="knocktext"></p>
+      <button class="btn hidden" id="gateback" onclick="backRoom()">← back</button>
+    </div>
+
     <div id="finale" class="hidden">
       <h1>HAPPY BIRTHDAY</h1>
       <p>yeah.<br>the "pointless" website was pointfull.<br>every single thing in it was you.</p>
-      <p class="muted">happy birthday. for real this time. 💛</p>
+      <p class="muted" id="finaleline">happy birthday. for real this time. 💛</p>
       <p class="ps">p.s. — go to sleep early tonight. i mean it.</p>
     </div>
   </div>
@@ -240,13 +262,64 @@ function maybeFinale() {
   const all = ['it-letter', 'it-cake', 'it-song'].every(id => document.getElementById(id).classList.contains('did'));
   if (!all) return;
   setTimeout(() => {
-    ['party', 'cakeview'].forEach(id => document.getElementById(id).classList.add('hidden'));
-    document.getElementById('finale').classList.remove('hidden');
-    document.body.classList.add('warm');
-    document.title = 'happy birthday';
-    spawn(60, ['💛','✨','⭐','🌼']);
-    setInterval(() => spawn(6, ['💛','✨','⭐','🌼']), 3000);
-  }, 1200);
+    document.getElementById('it-door').classList.add('late-in');
+    document.getElementById('roomline').textContent = 'okay. maybe one thing here means something.';
+  }, 1400);
+}
+// gate scene — the door that asks who you are
+let gateStep = 0, herName = '';
+function gateType(text, cb) {
+  const d = document.createElement('div');
+  d.className = 'line';
+  const span = document.createElement('span');
+  d.appendChild(span);
+  document.getElementById('gatelines').appendChild(d);
+  requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('show')));
+  let j = 0;
+  const type = setInterval(() => {
+    span.textContent = text.slice(0, ++j);
+    if (j >= text.length) { clearInterval(type); setTimeout(cb, 900); }
+  }, 50);
+}
+function gateScene() {
+  document.getElementById('party').classList.add('hidden');
+  const g = document.getElementById('gate');
+  g.classList.remove('hidden');
+  document.title = 'a door';
+  gateType('a door.', () => gateType('it\'s locked. obviously.', () => gateType('well. who\'s behind it, anyway?', () => {
+    document.getElementById('namewrap').classList.remove('hidden');
+    document.getElementById('nameinput').focus();
+    document.getElementById('nameinput').addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      herName = document.getElementById('nameinput').value.trim() || 'you';
+      document.getElementById('namewrap').classList.add('hidden');
+      gateType(`...${herName}.`, () => gateType('that name suits this door.', () => {
+        gateType('knock twice. politely.', () => {
+          document.getElementById('gatdoor').style.display = 'inline-block';
+        });
+      }));
+    });
+  })));
+}
+let knocks = 0;
+function knock() {
+  const door = document.getElementById('gatdoor');
+  knocks++;
+  door.classList.add('hit');
+  setTimeout(() => door.classList.remove('hit'), 200);
+  const kt = document.getElementById('knocktext');
+  kt.textContent = knocks === 1 ? '*knock*' : '*knock* *knock*';
+  if (knocks >= 2) {
+    setTimeout(() => {
+      ['gate'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('finale').classList.remove('hidden');
+      document.getElementById('finaleline').textContent = `happy birthday, ${herName}. for real this time. 💛`;
+      document.body.classList.add('warm');
+      document.title = 'happy birthday';
+      spawn(60, ['💛','✨','⭐','🌼']);
+      setInterval(() => spawn(6, ['💛','✨','⭐','🌼']), 3000);
+    }, 900);
+  }
 }
 function spawn(n, chars) {
   for (let k = 0; k < n; k++) {
