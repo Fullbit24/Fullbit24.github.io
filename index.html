@@ -16,10 +16,16 @@
   .walker { position:fixed; bottom:6vh; font-size:1.5rem; z-index:1; animation:walk 16s linear infinite; pointer-events:none; }
   @keyframes walk { from { left:-6vw; } to { left:104vw; } }
   /* jelly blob cursor */
+  /* custom cursor: native hidden on fine pointers, ring trails + instant dot */
+  @media (pointer: fine) {
+    body, body * { cursor: none !important; }
+  }
   #blob { position:fixed; width:34px; height:34px; border-radius:50%; z-index:50; pointer-events:none;
           border:2px solid #fff; background:transparent; mix-blend-mode:difference;
           transform:translate(-50%,-50%); }
   #blob.oh { width:60px; height:60px; background:#fff; border-width:0; }
+  #dot { position:fixed; width:6px; height:6px; border-radius:50%; background:#fff; z-index:51;
+         pointer-events:none; mix-blend-mode:difference; transform:translate(-50%,-50%); }
   .stage, .party { max-width:540px; width:100%; }
   .line { font-size:1.05rem; line-height:2; min-height:1.6em; opacity:0; transform:translateY(6px); }
   .line.show { opacity:1; transform:none; transition:opacity .8s ease, transform .8s ease; }
@@ -78,6 +84,7 @@
   <div class="stars" id="stars"></div>
   <div class="walker">🚶</div>
   <div id="blob"></div>
+  <div id="dot"></div>
 
   <div id="scene">
     <div id="stage" class="stage"></div>
@@ -155,6 +162,8 @@ addEventListener('touchstart', e => { const t = e.touches[0]; tx = t.clientX; ty
   blob.style.top = by + 'px';
   requestAnimationFrame(jelly);
 })();
+const dot = document.getElementById('dot');
+addEventListener('mousemove', e => { dot.style.left = e.clientX + 'px'; dot.style.top = e.clientY + 'px'; }, { passive: true });
 addEventListener('pointerover', e => {
   blob.classList.toggle('oh', !!e.target.closest('.item, .btn, .candle, .door'));
 });
