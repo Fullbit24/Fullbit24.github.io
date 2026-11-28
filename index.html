@@ -16,13 +16,10 @@
   .walker { position:fixed; bottom:6vh; font-size:1.5rem; z-index:1; animation:walk 16s linear infinite; pointer-events:none; }
   @keyframes walk { from { left:-6vw; } to { left:104vw; } }
   /* jelly blob cursor */
-  #blob { position:fixed; width:26px; height:26px; border-radius:50%; z-index:50; pointer-events:none;
-          background:radial-gradient(circle at 35% 35%, rgba(255,120,130,.95), rgba(140,20,50,.75));
-          box-shadow:0 0 18px rgba(255,80,100,.45); transform:translate(-50%,-50%);
-          transition:width .2s ease, height .2s ease, border-radius .2s ease; }
-  #blob.oh { width:44px; height:44px; border-radius:42% 58% 55% 45% / 48% 44% 56% 52%; }
-  body.warm #blob { background:radial-gradient(circle at 35% 35%, rgba(255,220,110,.95), rgba(210,160,30,.75));
-                    box-shadow:0 0 18px rgba(230,180,60,.5); }
+  #blob { position:fixed; width:34px; height:34px; border-radius:50%; z-index:50; pointer-events:none;
+          border:2px solid #fff; background:transparent; mix-blend-mode:difference;
+          transform:translate(-50%,-50%); }
+  #blob.oh { width:60px; height:60px; background:#fff; border-width:0; }
   .stage, .party { max-width:540px; width:100%; }
   .line { font-size:1.05rem; line-height:2; min-height:1.6em; opacity:0; transform:translateY(6px); }
   .line.show { opacity:1; transform:none; transition:opacity .8s ease, transform .8s ease; }
