@@ -371,6 +371,11 @@ function epilogue() {
         d.className = 'line show';
         d.textContent = '...the sky knows your name too. sleep well. 💛';
         epi.appendChild(d);
+        const b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = 'wait. what\'s that old thing over there.';
+        b.onclick = () => { window.location.href = 'desktop.html'; };
+        epi.appendChild(b);
       }, herName.length * 380 + 800);
       return;
     }
