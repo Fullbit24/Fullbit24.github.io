@@ -3,56 +3,90 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>huh?</title>
+<title>hey.</title>
 <style>
-  * { transition: background 1.2s ease, color 1.2s ease; }
+  * { transition: background 1.4s ease, color 1.4s ease; }
   body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
-         background:#0b0a0d; color:#c9c4c9; font-family:'Georgia', serif; text-align:center; padding:1.5rem; }
-  .stage { max-width:560px; }
-  h1 { font-size:1.9rem; letter-spacing:.03em; }
-  .muted { color:#6d6570; font-size:.95rem; }
-  .hercolors { color:#8a2030; font-style:italic; font-size:.85rem; margin-top:.4rem; }
-  .btn { margin-top:2rem; padding:.7rem 1.6rem; border:1px solid #4a2a2a; border-radius:4px;
-         background:transparent; color:#9a8a8a; font-family:inherit; font-size:1rem; cursor:pointer; }
+         background:#0b0a0d; color:#b9b2b9; font-family:'Georgia', serif; text-align:left; padding:1.5rem; }
+  .stage, .party { max-width:520px; width:100%; }
+  .line { font-size:1.05rem; line-height:2; min-height:1.6em; opacity:0; transform:translateY(6px); }
+  .line.show { opacity:1; transform:none; transition:opacity .8s ease, transform .8s ease; }
+  .line .cursor { display:inline-block; width:.55em; border-bottom:2px solid #7a4550; animation:blink 1s step-end infinite; }
+  @keyframes blink { 50% { border-color:transparent; } }
+  .btn { margin-top:1.6rem; padding:.65rem 1.5rem; border:1px solid #4a2a2a; border-radius:4px;
+         background:transparent; color:#9a8a8a; font-family:inherit; font-size:1rem; cursor:pointer;
+         opacity:0; transition:opacity .8s ease; }
+  .btn.show { opacity:1; }
   .btn:hover { border-color:#8a2030; color:#d04858; }
-  /* REVEAL — warm mode */
-  body.warm { background:#fff6dd; color:#3a3020; }
-  .warm h1 { color:#2a2218; }
-  .warm .muted { color:#8a7a58; }
+  body.warm { background:#fff6dd; color:#3a3020; text-align:center; }
   .hidden { display:none; }
-  .party { max-width:600px; }
-  .party h1 { font-size:2.4rem; }
+  .party h1 { font-size:2.2rem; color:#2a2218; }
+  .party p { line-height:1.9; }
+  .muted { color:#8a7a58; }
   .confetti { position:fixed; top:-2rem; font-size:1.4rem; animation:fall linear forwards; z-index:9; pointer-events:none; }
   @keyframes fall { to { transform:translateY(110vh) rotate(660deg); opacity:.8; } }
-  .letter { margin-top:2rem; font-size:1.05rem; line-height:1.8; white-space:pre-line; }
-  .songslot { margin-top:2.5rem; padding:1.2rem; border:1px dashed #c9a227; border-radius:10px; }
-  .songslot .muted { font-size:.85rem; }
-  .ps { margin-top:2.5rem; font-size:.8rem; color:#a89a78; font-style:italic; }
+  .letter { margin-top:2rem; font-size:1.05rem; line-height:1.8; white-space:pre-line; text-align:left; }
+  .songslot { margin-top:2.5rem; padding:1.2rem; border:1px dashed #c9a227; border-radius:10px; text-align:center; }
+  .ps { margin-top:2.2rem; font-size:.85rem; color:#a89a78; font-style:italic; }
 </style>
 </head>
 <body>
-  <div id="stage" class="stage">
-    <h1>huh? what's so special about today?</h1>
-    <p class="muted">it's just a regular day. nothing going on.<br>definitely nothing.</p>
-    <p class="hercolors">you say your favorite colors are black and blood red.</p>
-    <button class="btn" onclick="reveal()">...fine. you win.</button>
-  </div>
+  <div id="stage" class="stage"></div>
 
   <div id="party" class="party hidden">
-    <h1>HAPPY BIRTHDAY 🎉</h1>
-    <p class="muted">yeah. i "forgot." for like ten whole hours.<br>you were so mad. it was beautiful.</p>
+    <h1>HAPPY BIRTHDAY</h1>
+    <p>yeah. i "forgot."<br>for like ten whole hours.<br>you were so mad. it was beautiful.</p>
     <div class="letter" id="letter">the letter lives here — written by hand, arriving tonight ✍️</div>
     <div class="songslot">
       <h3>♪ a song for you</h3>
-      <p class="muted">there's a song that means a lot to me.<br>i never shared it with anyone.<br>tonight, it's yours. — made with a very specific virtual diva 😉</p>
+      <p class="muted">there's a song i've never shared with anyone.<br>it's yours tonight.</p>
     </div>
-    <p class="ps">p.s. — "why'd you only call me when you're high?" …see? we have ONE song. that's all we need.</p>
-    <p class="ps">p.p.s. go to sleep early tonight. i mean it. — R</p>
+    <p class="ps">p.s. — go to sleep early tonight. i mean it.</p>
   </div>
 
 <script>
+const stage = document.getElementById('stage');
+const script = [
+  { t: 'hey.', d: 1400 },
+  { t: 'so. quick question.', d: 1600 },
+  { t: 'what day is it tomorrow?', d: 2000 },
+  { t: '...exactly.', d: 1400 },
+  { t: 'just a regular day. nothing going on.', d: 1800 },
+  { t: 'definitely nothing.', d: 1600 },
+  { t: 'you say your favorite colors are black and blood red.', d: 2200 },
+];
+let i = 0;
+function next() {
+  if (i >= script.length) {
+    const b = document.createElement('button');
+    b.className = 'btn'; b.textContent = '...fine. you win.';
+    b.onclick = reveal;
+    stage.appendChild(b);
+    requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('show')));
+    return;
+  }
+  const line = document.createElement('div');
+  line.className = 'line';
+  const span = document.createElement('span');
+  const cur = document.createElement('span');
+  cur.className = 'cursor'; cur.textContent = '\u00A0';
+  line.appendChild(span); line.appendChild(cur);
+  stage.appendChild(line);
+  requestAnimationFrame(() => requestAnimationFrame(() => line.classList.add('show')));
+  const text = script[i].t;
+  let j = 0;
+  const type = setInterval(() => {
+    span.textContent = text.slice(0, ++j);
+    if (j >= text.length) {
+      clearInterval(type);
+      setTimeout(() => cur.remove(), 900);
+      i++;
+      setTimeout(next, script[i - 1].d);
+    }
+  }, 55);
+}
 function spawn(n, chars) {
-  for (let i = 0; i < n; i++) {
+  for (let k = 0; k < n; k++) {
     const c = document.createElement('div');
     c.className = 'confetti';
     c.textContent = chars[Math.floor(Math.random() * chars.length)];
@@ -64,16 +98,15 @@ function spawn(n, chars) {
   }
 }
 function reveal() {
-  document.getElementById('stage').classList.add('hidden');
+  stage.classList.add('hidden');
   const p = document.getElementById('party');
   p.classList.remove('hidden');
   document.body.classList.add('warm');
-  // the flip itself says it: her armor color → her real color
-  document.querySelector('.hercolors').textContent =
-    'you say black and blood red. but i\'ve seen you.';
+  document.title = 'happy birthday';
   spawn(40, ['💛','✨','⭐','🌼']);
   setInterval(() => spawn(6, ['💛','✨','⭐','🌼']), 3000);
 }
+setTimeout(next, 800);
 </script>
 </body>
 </html>
