@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>old machine</title>
+<title>system</title>
 <script src="libv86.js"></script>
 <style>
   :root{ --green:#b7f7c3; --dim:#5a7a60; }
@@ -37,7 +37,7 @@
       <div tabindex="0"></div>
       <canvas></canvas>
     </div>
-    <div id="bootbar">old machine — no network. nothing to log into. just type.</div>
+    <div id="bootbar">system — the real one. you already know the words.</div>
   </div>
 </div>
 <script>
@@ -62,7 +62,7 @@ setInterval(function(){
   if(!el) return;
   var t = el.textContent;
   if(t.length > last.length) last = t;
-  bar.textContent = /login|~#|Welcome/.test(last) ? 'booted. look around.' : 'booting…';
+  bar.textContent = /login|~#|Welcome/.test(last) ? 'booted. you know what to do.' : 'booting…';
 }, 500);
 </script>
 </body>
