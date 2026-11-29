@@ -246,7 +246,7 @@ figure it out.
     <div class="titlebar"><span>old-machine — terminal</span><span class="x">&#215;</span></div>
     <div class="termbody">
       <div class="termout" id="termout"></div>
-      <div class="term-in" id="terminaledit"><span>guest@old-machine:~$</span><input id="termin" autocomplete="off" spellcheck="false"></div>
+      <div class="term-in" id="terminaledit"><span id="promptname">guest@old-machine:~$</span><input id="termin" autocomplete="off" spellcheck="false"></div>
     </div>
   </div>
 
@@ -314,10 +314,9 @@ figure it out.
   }
   document.querySelectorAll('.icon').forEach(function(ic){
     ic.addEventListener('click', function(){
-      if (ic.dataset.win === 'forsalma' && window.salmaUnlocked){
-        open('salma-open'); return;
-      }
-      open(ic.dataset.win);
+      open('cmd');
+      termSay('icons are furniture. this computer only talks through the shell.');
+      termSay('type: <b>ls</b>');
     });
   });
   document.querySelectorAll('.titlebar .x').forEach(function(x){
@@ -385,9 +384,30 @@ figure it out.
   });
   field.addEventListener('keydown', function(e){ if (e.key === 'Enter') tryPw(); });
 
-  /* teaching terminal */
+  /* teaching terminal — the whole computer lives in here */
   var tout = document.getElementById('termout');
-  var seen = { ls: false, cat: false, booted: false };
+  var tin2 = document.getElementById('termin');
+
+  var FS = {
+    'a_question.txt': 'file:a_question.txt',
+    'notes.txt': 'file:notes.txt',
+    'music': 'dir:music',
+    'for_salma': 'dir:for_salma'
+  };
+  var FS_MUSIC = { 'hb_song.mp3': 'file:hb_song.mp3' };
+  var FS_SALMA = { 'for_salma.txt': 'file:for_salma.txt' };
+
+  var LETTER = "for_salma.txt:\n\nif you're reading this, you guessed the password.\nof course it's your name. wasn't even gonna hide it well.\n\ni didn't forget your birthday.\ni just built the long way to this file on purpose.\nyou had to earn it. like a video. you don't get the good\npart by skipping.\n\nyou told me once you'd never hate me. ever.\ni'm keeping that. don't know where exactly.\njust keeping it.\n\nhappy birthday, sal.\n\nand yeah. this is the part where i say sleep early.\n10. maybe 10:30 if you ask nicely and i'm feeling weak.\ni'm keeping an eye on you being online.\nIN UR ACCOUNT.\nhehe.\n\ni'm not writing the big soft thing here.\nfigure it out.\n\n— r.";
+
+  var NOTES = "notes.txt:\n\n  2011 - fixed the clock. it blinked 12:00 for two years.\n  2013 - started a folder called for_salma. it's private. it's not nothing.\n  11/27/2016 - someone tried to open for_salma. the computer said no. good computer.\n  tonight - leave the computer on. someone might need it.";
+
+  var cwd = '';
+  var awaitingPw = false;
+  var readQuestion = false;
+  var booted = false;
+  var salmaOpen = false;
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function line(html){
     var d = document.createElement('div');
     d.innerHTML = html;
@@ -395,77 +415,139 @@ figure it out.
     var body = tout.parentElement;
     body.scrollTop = body.scrollHeight;
   }
-  function promptline(cmd, outhtml){
-    line('<span style="opacity:.45">guest@old-machine:~$ ' + cmd + '</span>');
-    if (outhtml) line(outhtml);
+  function termSay(html){ line(html); }
+  window.termSay = termSay;
+  function promptEcho(cmd){
+    var name = 'guest@old-machine:~' + (cwd ? '/' + cwd : '') + '$ ';
+    document.getElementById('promptname').textContent = name;
+    line('<span style="opacity:.45">' + name + esc(cmd) + '</span>');
   }
-  line("old-machine shell. it talks back. lesson one: type <b>ls</b> and press enter.");
-  line('<span style="opacity:.5">(stuck? type help. nothing here can break. promise.)</span>');
 
-  document.getElementById('termin').addEventListener('keydown', function(e){
-    if (e.key !== 'Enter') return;
-    var raw = (this.value || '').trim();
-    this.value = '';
-    if (!raw) return;
-    var c = raw.toLowerCase();
-    var echo = raw.replace(/</g, '&lt;');
+  function listing(dir){
+    var items = [];
+    var names = Object.keys(dir);
+    for (var i = 0; i < names.length; i++){
+      var v = dir[names[i]];
+      items.push(v.indexOf('dir:') === 0 ? names[i] + '/' : names[i]);
+    }
+    return items.join('      ');
+  }
 
-    if (c === 'help' || c === '?'){
-      promptline(echo, "words this machine knows:\n  ls        - look around\n  cat file  - read a file\n  cd        - go somewhere\n  whoami    - ask the machine who's typing\n  clear     - clean slate\n  boot      - ?  (type it when you're ready)\n\nyes. these are real. everywhere real machines speak them.");
+  function run(cmdRaw){
+    var c = cmdRaw.trim().toLowerCase();
+    var echo = cmdRaw.trim().replace(/</g, '&lt;');
+    var base = c.split(/\s+/)[0];
+
+    if (awaitingPw){
+      if (c === 'salma'){
+        awaitingPw = false; salmaOpen = true; window.salmaUnlocked = true;
+        cwd = 'for_salma';
+        document.getElementById('promptname').textContent = 'guest@old-machine:~/for_salma$ ';
+        line('password accepted. the door opened on its own.');
+        line('(you are inside. one file in here. type: <b>cat for_salma.txt</b>)');
+      } else {
+        line('no. (hint: it was never going to be clever.)');
+        line('password:');
+      }
+      return;
+    }
+
+    if (base === 'help' || c === '?'){
+      line("words this machine knows:\n  ls        - look around (here)\n  cd dir    - walk into a folder   (cd .. = back out)\n  cat file  - read a file\n  play file - some files aren't for reading\n  whoami    - who's typing\n  clear     - clean slate\n  boot      - ???  (you'll know when)\n\nthese are real words. real machines speak them. you're learning the actual language.");
       return;
     }
     if (c === 'clear'){ tout.innerHTML = ''; line(''); return; }
-    if (c === 'ls'){
-      seen.ls = true;
-      promptline(echo, "a_question.txt      for_salma/\nnotes.txt           hb_song.mp3\n\nlesson two: read the file. type <b>cat a_question.txt</b>");
+
+    if (base === 'ls'){
+      var dir = cwd === 'music' ? FS_MUSIC : cwd === 'for_salma' ? (salmaOpen ? FS_SALMA : {}) : FS;
+      promptEcho(echo);
+      if (cwd === 'for_salma' && !salmaOpen){ line('(empty. or locked. type: cd ..)'); return; }
+      line(esc(listing(dir)));
+      if (cwd === '') line('\nnext: walk into something. type: <b>cd music</b>   or   <b>cat a_question.txt</b>');
       return;
     }
-    if (c.startsWith('cat ')){
-      var f = c.slice(4).trim();
-      if (f === 'a_question.txt'){
-        seen.cat = true;
-        promptline(echo,
-          "a_question.txt:\n\n  the computer you're typing into right now: fake.\n  a set. a movie prop. pretty pictures.\n\n  but the machine under this one is not fake.\n  it boots. a whole real operating system, in your browser,\n  and you now speak its language.\n\n  three words got you this far: ls, cat, enter.\n  that's the whole alphabet you need.\n\n  when you're ready, type: <b>boot</b>");
-      } else if (f === 'notes.txt'){
-        promptline(echo, "notes.txt:\n\n  2011 - fixed the clock. it blinked 12:00 for two years.\n  2013 - started a folder called for_salma.\n  tonight - leave the computer on. someone might need it.");
-      } else {
-        promptline(echo, "cat: no such file: " + f + "\n(check the name. or type ls to see what exists.)");
-      }
-      return;
-    }
-    if (c === 'cat'){
-      promptline(echo, "cat what? type: cat a_question.txt");
-      return;
-    }
-    if (c === 'boot'){
-      if (!seen.cat){
-        promptline(echo, "almost. but read a_question.txt first. type: cat a_question.txt");
+
+    if (base === 'pwd'){ promptEcho(echo); line('/' + cwd); return; }
+
+    if (base === 'cd'){
+      var target = c.split(/\s+/)[1] || '';
+      if (target === '..' || target === '/'){ cwd = ''; promptEcho(echo); return; }
+      var parent = cwd === '' ? FS : cwd === 'music' ? FS_MUSIC : FS_SALMA;
+      if (parent[target] === 'dir:music'){ cwd = 'music'; promptEcho(echo); line('(one file in here. loud, probably.)'); return; }
+      if (parent[target] === 'dir:for_salma'){
+        promptEcho(echo);
+        if (!salmaOpen){ awaitingPw = true; line('permission denied. password:'); }
+        else { cwd = 'for_salma'; line('(this is it. type: cat for_salma.txt)'); }
         return;
       }
-      if (seen.booted) { line('already booted. the link is right there. go.'); return; }
-      seen.booted = true;
+      promptEcho(echo); line('cd: no such directory: ' + esc(target || ''));
+      return;
+    }
+
+    if (base === 'cat'){
+      var f = c.split(/\s+/)[1] || '';
+      promptEcho(echo);
+      if (cwd === '' && f === 'a_question.txt'){
+        readQuestion = true;
+        line("a_question.txt:\n\n  the computer you're typing into: fake.\n  a set. a movie prop. pretty pictures.\n\n  but the machine under this one is not fake.\n  it boots. a whole real operating system, in your browser,\n  and you now speak its language.\n\n  three words got you this far: ls, cd, cat.\n  that's the whole alphabet.\n\n  when you're ready, type: <b>boot</b>");
+        return;
+      }
+      if (cwd === '' && f === 'notes.txt'){ line(esc(NOTES)); return; }
+      if (cwd === 'for_salma' && f === 'for_salma.txt'){
+        if (salmaOpen){ line(esc(LETTER)); }
+        else { line('cat: permission denied.'); }
+        return;
+      }
+      if (f === 'hb_song.mp3'){
+        line("cat: hb_song.mp3: this is not a text file.\nsome things you don't read. type: <b>play hb_song.mp3</b>");
+        return;
+      }
+      line('cat: no such file: ' + esc(f) + '\n(type ls to see what\'s here.)');
+      return;
+    }
+
+    if (base === 'play'){
+      var pf = c.split(/\s+/)[1] || '';
+      promptEcho(echo);
+      if (pf.indexOf('hb_song') === 0){ open('player'); line('(now playing. turn it up.)'); }
+      else line('play: not a sound file.');
+      return;
+    }
+
+    if (c === 'boot'){
+      promptEcho(echo);
+      if (!readQuestion){ line('the machine waits. read a_question.txt first: cat a_question.txt'); return; }
+      if (booted){ line('already booted. the link is right there. go.'); return; }
+      booted = true;
       line(' ');
       line('the real one is behind this link.');
       line('<a class="file" href="system/" target="_blank" style="display:inline-block;margin:8px 0">boot_system — open it</a>');
-      line('<span style="opacity:.55">it boots for real. a whole linux. type what you learned.\nthere is a message in there. it was written for someone specific.</span>');
+      line('<span style="opacity:.55">it boots for real. a whole linux. use what you just learned.\nthere is a message inside it. written for someone specific.</span>');
       line(' ');
       return;
     }
-    if (c === 'whoami'){
-      promptline(echo, 'guest. but a very welcome one.');
-      return;
-    }
+
+    if (c === 'whoami'){ promptEcho(echo); line('guest. but a very welcome one.'); return; }
     if (c.indexOf('salma') !== -1 || c.indexOf('birthday') !== -1){
-      promptline(echo, "the machine heard that. it says: check a_question.txt.");
+      promptEcho(echo); line('the machine heard that. it says: ls first.');
       return;
     }
-    if (c.startsWith('cd')){
-      promptline(echo, "cd: for_salma/: permission denied.\n(that folder has its own door, elsewhere on this desktop.)");
-      return;
-    }
-    promptline(echo, "command not found: " + echo + "\nit's fine. nobody knows all the words. type: help");
+    promptEcho(echo);
+    line("command not found: " + esc(echo) + "\nit's fine. nobody knows all the words. type: help");
+  }
+
+  line("old-machine shell. everything on this computer goes through here.");
+  line("lesson one: type <b>ls</b> and press enter. (stuck? help. nothing breaks.)");
+
+  tin2.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter') return;
+    var raw = this.value || '';
+    this.value = '';
+    if (!raw.trim()) return;
+    run(raw);
   });
-})();
+
+  })();
 </script>
 </body>
 </html>
