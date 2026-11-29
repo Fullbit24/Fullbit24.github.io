@@ -174,7 +174,7 @@ status: 0/5. the tap is worse.">big_plans.txt</a>
     <div class="titlebar"><span>my files</span><span class="x">&#215;</span></div>
     <div class="winbody">
       <div class="dim" style="margin-bottom:8px">C:\salma_stuff\</div>
-      <a class="file" id="f-play-song">hb_song.mp3&nbsp;&nbsp;<span style="font-size:10px;opacity:.55">339 KB — 0:13</span></a>
+      <a class="file" data-msg="hb_song.mp3 — moved.\nit lives where it always was going to.\n(and the door to that folder was never going to be clever.)">hb_song.mp3 — moved.</a>
       <a class="file" data-msg="recording_notes.txt:\n\nmy voice is not a voice people describe as good.\nbut she asked once what it sounds like.\nso.\nhere. exactly as it is.\nno second take that's the rule.">recording_notes.txt</a>
       <a class="file" data-msg="track01.wav — deleted. the second take was better. (the first take was honest.)">track01.wav</a>
       <span class="dim" style="margin-top:8px">3 files. one of them matters.</span>
@@ -358,8 +358,7 @@ figure it out.
   document.querySelectorAll('.winbody .file[data-msg]').forEach(function(f){
     f.addEventListener('click', function(){ showMsg(f.dataset.msg); });
   });
-  document.getElementById('f-play-song').addEventListener('click', function(){ open('player'); });
-  document.getElementById('openhb').addEventListener('click', function(){ open('player'); });
+    document.getElementById('openhb').addEventListener('click', function(){ open('player'); });
 
   /* start button easter egg */
   document.getElementById('startbtn').addEventListener('click', function(){
