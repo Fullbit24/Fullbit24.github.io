@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>old machine</title>
+<script src="libv86.js"></script>
+<style>
+  :root{ --green:#b7f7c3; --dim:#5a7a60; }
+  html,body{margin:0;height:100%;background:#050505;overflow:hidden}
+  #wrap{height:100%;display:flex;align-items:center;justify-content:center}
+  #crt{
+    width:min(96vw,860px);height:min(92vh,640px);
+    background:#0a0f0a;border:12px solid #1c1c1c;border-radius:14px;
+    box-shadow:0 0 40px #0f3f16 inset, 0 0 8px #000;
+    position:relative;overflow:hidden;
+  }
+  #crt::after{ /* scanlines */
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+  }
+  #screen_container{position:absolute;inset:0;padding:14px 16px;color:var(--green)}
+  #screen_container > div{
+    white-space:pre;font-family:"Courier New",ui-monospace,monospace;
+    font-size:15px;line-height:1.25;text-shadow:0 0 4px rgba(120,255,140,.35);
+    background:transparent;color:var(--green);outline:none;
+  }
+  #screen_container canvas{display:none}
+  #bootbar{position:absolute;bottom:8px;left:16px;right:16px;text-align:center;
+    color:var(--dim);font-family:monospace;font-size:12px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="crt">
+    <div id="screen_container">
+      <div tabindex="0"></div>
+      <canvas></canvas>
+    </div>
+    <div id="bootbar">old machine — no network. nothing to log into. just type.</div>
+  </div>
+</div>
+<script>
+var bar = document.getElementById('bootbar');
+var paths = location.pathname.replace(/[^/]*$/, '');
+new V86({
+  wasm_path:        paths + 'v86.wasm',
+  screen_container: document.getElementById('screen_container'),
+  bios:             { url: paths + 'seabios.bin' },
+  vga_bios:         { url: paths + 'vgabios.bin' },
+  cdrom:            { url: paths + 'machine_linux.iso' },
+  memory_size:      64 * 1024 * 1024,
+  vga_memory_size:  2 * 1024 * 1024,
+  autostart:        true,
+  disable_speaker:  true,
+  boot_order:       0x123,
+});
+// progress hint
+var last = '';
+setInterval(function(){
+  var el = document.querySelector('#screen_container > div');
+  if(!el) return;
+  var t = el.textContent;
+  if(t.length > last.length) last = t;
+  bar.textContent = /login|~#|Welcome/.test(last) ? 'booted. look around.' : 'booting…';
+}, 500);
+</script>
+</body>
+</html>
