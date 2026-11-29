@@ -169,24 +169,28 @@ status: 0/5. the tap is worse.">big_plans.txt</a>
     </div>
   </div>
 
-  <!-- music -->
+  <!-- music: real files app -->
   <div class="win" id="win-music">
-    <div class="titlebar"><span>music</span><span class="x">&#215;</span></div>
+    <div class="titlebar"><span>my files</span><span class="x">&#215;</span></div>
     <div class="winbody">
-      <a class="file" id="openplayer">hb_song.wav</a>
-      <span class="dim">1 file. 1 promise.</span>
+      <div class="dim" style="margin-bottom:8px">C:\salma_stuff\</div>
+      <a class="file" id="f-play-song">hb_song.mp3&nbsp;&nbsp;<span style="font-size:10px;opacity:.55">339 KB — 0:13</span></a>
+      <a class="file" data-msg="recording_notes.txt:\n\nmy voice is not a voice people describe as good.\nbut she asked once what it sounds like.\nso.\nhere. exactly as it is.\nno second take that's the rule.">recording_notes.txt</a>
+      <a class="file" data-msg="track01.wav — deleted. the second take was better. (the first take was honest.)">track01.wav</a>
+      <span class="dim" style="margin-top:8px">3 files. one of them matters.</span>
     </div>
   </div>
 
-  <!-- player -->
+  <!-- player: real, styled -->
   <div class="win" id="win-player">
-    <div class="titlebar"><span>media player - hb_song.wav</span><span class="x">&#215;</span></div>
+    <div class="titlebar"><span>media player</span><span class="x">&#215;</span></div>
     <div class="winbody">
-      <div>track unavailable until tonight. still rendering.</div>
-      <div class="dim" style="margin-top:6px">the waveform is 100% feelings, 0% bytes right now. check back after dark.</div>
-      <!-- wired later by the owner:
-      <audio controls src="hb_song.wav"></audio>
-      -->
+      <div style="background:#101014;border:2px inset #4a4a52;border-radius:4px;padding:10px;font-family:ui-monospace,monospace;color:#b7f7c3">
+        <div style="font-size:11px;letter-spacing:1px;color:#ffd9a0;white-space:nowrap;overflow:hidden">♪ NOW PLAYING — hb_song.mp3 (0:13) — take 1 of 1</div>
+        <div style="font-size:10px;color:#7fd7e8;margin-top:4px">recorded 28.11.2026 — no retakes, that's the deal</div>
+        <audio controls src="hb_song.mp3" style="width:100%;margin-top:8px;filter:hue-rotate(90deg) saturate(1.4)"></audio>
+      </div>
+      <div class="dim" style="margin-top:6px">it exists. no backing out.</div>
     </div>
   </div>
 
@@ -233,7 +237,7 @@ i'm not writing the big soft thing here.
 figure it out.
 
 — r.">for_salma.txt</a>
-      <a class="file" id="openhb">hb.wav</a>
+      <a class="file" id="openhb">hb_song.mp3</a>
       <span class="dim">2 items. both late. sorry.</span>
     </div>
   </div>
@@ -243,7 +247,7 @@ figure it out.
     <div class="titlebar"><span>media player - hb.wav</span><span class="x">&#215;</span></div>
     <div class="winbody">
       <div>fine. it exists now. no backing out.</div>
-      <audio controls src="hb.wav" style="width:100%;margin-top:10px;"></audio>
+      <audio controls src="hb_song.mp3" style="width:100%;margin-top:10px;"></audio>
     </div>
   </div>
 
@@ -364,8 +368,8 @@ figure it out.
   document.querySelectorAll('.winbody .file[data-msg]').forEach(function(f){
     f.addEventListener('click', function(){ showMsg(f.dataset.msg); });
   });
-  document.getElementById('openplayer').addEventListener('click', function(){ open('player'); });
-  document.getElementById('openhb').addEventListener('click', function(){ open('hb'); });
+  document.getElementById('f-play-song').addEventListener('click', function(){ open('player'); });
+  document.getElementById('openhb').addEventListener('click', function(){ open('player'); });
 
   /* start button easter egg */
   document.getElementById('startbtn').addEventListener('click', function(){
